@@ -186,23 +186,6 @@ export default function Report({ result, onReset }: { result: PredictionResponse
       )}
 
       <section className={card}>
-        <h3 className="font-semibold">Model information</h3>
-        <dl className="mt-3 grid grid-cols-1 gap-x-6 gap-y-1 font-mono text-xs sm:grid-cols-2">
-          {[
-            ["Model", result.model.name],
-            ["Version", result.model.version],
-            ["Prediction ID", result.prediction_id],
-            ["Timestamp", new Date(result.created_at).toLocaleString()],
-          ].map(([k, v]) => (
-            <div key={k} className="flex justify-between gap-3 border-b border-line py-1.5">
-              <dt className="text-muted">{k}</dt>
-              <dd className="text-right">{v}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
-
-      <section className={card}>
         <h3 className="flex items-center gap-2 font-semibold">
           <IconInfo className="h-4 w-4 text-primary-ink" />
           Algorithmic limitations

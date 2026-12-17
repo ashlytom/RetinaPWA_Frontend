@@ -1,6 +1,6 @@
 import { IconAlertOctagon, IconAlertTriangle, IconCheck, IconInfo, IconPrinter, IconRefresh } from "@/components/common/Icons";
 import StatusBadge, { CodeTag, type Tone } from "@/components/ui/StatusBadge";
-import type { Assessment, PredictionResponse } from "@/types/prediction";
+import type { Assessment, ConditionResult, PredictionResponse } from "@/types/prediction";
 
 const AGREEMENT: Record<string, { tone: Tone; badge: string; text: string }> = {
   high: { tone: "ok", badge: "High agreement", text: "The five models agree closely on this image." },
@@ -116,6 +116,39 @@ function Verdict({ a }: { a: Assessment }) {
   );
 }
 
+/** Other conditions, from a weak baseline model. "Not flagged" is deliberately not styled as a pass. */
+function Conditions({ results }: { results: ConditionResult[] }) {
+  return (
+    <section className={card} aria-labelledby="conditions">
+      <div className="flex flex-wrap items-center gap-2">
+        <h3 id="conditions" className="font-semibold">
+          Other conditions
+        </h3>
+        <StatusBadge tone="warn">Experimental</StatusBadge>
+      </div>
+      <p className="mt-2 text-sm leading-5 text-muted">
+        An early test model with very few test cases. It often flags healthy eyes and misses disease. Do not act on
+        these flags, and do not read “not flagged” as ruling anything out. They do not change the diabetic retinopathy
+        result.
+      </p>
+      <ul className="mt-3 divide-y divide-line">
+        {results.map((c) => (
+          <li key={c.key} className="flex flex-wrap items-center justify-between gap-2 py-3">
+            <div>
+              <p className="text-sm font-semibold">{c.label}</p>
+              <p className="text-xs text-muted">
+                In testing: found {c.test_detected} of {c.test_cases} cases; correctly passed{" "}
+                {Math.round(c.test_specificity * 100)}% of eyes without it.
+              </p>
+            </div>
+            {c.flagged ? <StatusBadge tone="warn">Flagged</StatusBadge> : <CodeTag>Not flagged</CodeTag>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 export default function Report({ result, onReset }: { result: PredictionResponse; onReset: () => void }) {
   const a = result.assessment;
   const ag = a?.model_agreement ? AGREEMENT[a.model_agreement] : null;
@@ -182,6 +215,8 @@ export default function Report({ result, onReset }: { result: PredictionResponse
               )}
             </section>
           </div>
+
+          {result.conditions && <Conditions results={result.conditions.results} />}
         </>
       )}
 

@@ -1,6 +1,7 @@
 // Minimal service worker: makes the app installable and serves the shell offline.
-// API calls (analysis) are never cached - they need the network and carry patient images.
-const CACHE = "retina-shell-v1";
+// API requests (/api/) are never cached: responses hold user, device and login data.
+// Bumping CACHE makes "activate" delete older caches; v1 may hold API responses.
+const CACHE = "retina-shell-v2";
 const SHELL = ["/", "/icons/icon-192.png", "/icons/icon-512.png"];
 
 self.addEventListener("install", (e) => {
@@ -17,7 +18,8 @@ self.addEventListener("activate", (e) => {
 
 self.addEventListener("fetch", (e) => {
   const req = e.request;
-  if (req.method !== "GET" || new URL(req.url).origin !== self.location.origin) return;
+  const url = new URL(req.url);
+  if (req.method !== "GET" || url.origin !== self.location.origin || url.pathname.startsWith("/api/")) return;
   e.respondWith(
     fetch(req)
       .then((res) => {

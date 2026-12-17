@@ -51,6 +51,19 @@ export interface RolesResponse {
   permissions: { key: Permission; label: string }[];
 }
 
+export interface Feature {
+  key: string;
+  label: string;
+  enabled: boolean;
+  updated_at: string | null;
+  updated_by: string | null;
+}
+
+export interface FeaturesResponse {
+  server_disabled: boolean;
+  features: Feature[];
+}
+
 async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
   const res = await authFetch(`/admin${path}`, {
     ...init,
@@ -71,6 +84,8 @@ export const listUsers = () => call<AdminUser[]>("/users");
 export const listDevices = () => call<AdminDevice[]>("/devices");
 export const listLogins = (failuresOnly: boolean) => call<AdminLogin[]>(`/logins?limit=200${failuresOnly ? "&failures_only=true" : ""}`);
 export const listRoles = () => call<RolesResponse>("/roles");
+export const listFeatures = () => call<FeaturesResponse>("/features");
+export const setFeature = (key: string, enabled: boolean) => send<FeaturesResponse>("PUT", `/features/${key}`, { enabled });
 
 export const createUser = (b: { username: string; password: string; roles: string[]; max_devices?: number }) =>
   send<AdminUser>("POST", "/users", b);

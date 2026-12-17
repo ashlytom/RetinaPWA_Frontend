@@ -6,7 +6,7 @@ const ACCESS = "dr_access";
 const REFRESH = "dr_refresh";
 const USER = "dr_user";
 
-export type Permission = "screening:use" | "users:manage" | "devices:manage" | "audit:view" | "roles:manage";
+export type Permission = "screening:use" | "users:manage" | "devices:manage" | "audit:view" | "roles:manage" | "features:manage";
 
 export interface SessionUser {
   id: number;

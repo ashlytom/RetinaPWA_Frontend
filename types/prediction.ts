@@ -8,6 +8,16 @@ export interface Assessment {
   details: { fold_scores?: number[]; thresholds?: number[] };
 }
 
+export interface ConditionResult {
+  key: string;
+  label: string;
+  flagged: boolean;
+  test_cases: number;
+  test_detected: number;
+  test_sensitivity: number;
+  test_specificity: number;
+}
+
 export interface PredictionResponse {
   prediction_id: string;
   status: "graded" | "ungradable";
@@ -15,6 +25,7 @@ export interface PredictionResponse {
   assessment: Assessment | null;
   message: string | null;
   preprocessed_preview: string | null;
+  conditions?: { version: string; results: ConditionResult[] } | null; // experimental; absent on older servers
   limitations: string[];
   disclaimer: string;
   processing_time_ms: number;
